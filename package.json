@@ -1,0 +1,17 @@
+{
+  "name": "melflo-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Melflo Android app built with Capacitor",
+  "scripts": {
+    "build": "cap sync android",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

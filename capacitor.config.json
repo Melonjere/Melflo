@@ -1,0 +1,8 @@
+{
+  "appId": "com.melflo.app",
+  "appName": "Melflo",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
