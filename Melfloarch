@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Melflo</title>
+<meta name="claude:search" content="Melflo es una app de seguimiento del ciclo menstrual en tonos rosados y lilas, con modo oscuro. Tiene inicio con anillo del ciclo, calendario, registro diario de síntomas y notas, preguntas frecuentes, y un modo pareja con código y chat. Calcula el próximo periodo y los días fértiles, parecida a Flo o Clue.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff1f6;--card:#ffffff;--text:#4a2a3d;--muted:#946a80;--pink:#e84a8a;--pink2:#ffd3e4;--fert:#ece2ff;--fertT:#7a4fd1;--line:#f7d9e6;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(180deg,#ffdcea 0%,#fff1f6 240px,#fbf2ff 100%) fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px 100px}
+h1{margin:0;font-size:26px;color:var(--pink)}
+h2{margin:0 0 8px;font-size:20px}
+h3{margin:0 0 4px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(232,74,138,.08)}
+.big{font-size:26px;font-weight:700;margin:2px 0}
+.muted{color:var(--muted);font-size:14px;line-height:1.4}
+.btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:600;background:linear-gradient(135deg,#ff7aaf,#e84a8a);color:#fff;cursor:pointer;margin-top:10px;box-shadow:0 4px 12px rgba(232,74,138,.25)}
+.btn.alt{background:var(--pink2);color:var(--text)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:4px 0;cursor:pointer}
+.nav button span{display:block;font-size:22px}
+.nav button.on{color:var(--pink);font-weight:700}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mh button,.dn button{background:none;border:0;font-size:26px;color:var(--pink);padding:4px 14px;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{font-size:12px;color:var(--muted);padding-bottom:4px}
+.d{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--text);font-size:16px;cursor:pointer;position:relative}
+.d.per{background:var(--pink);color:#fff;font-weight:700}
+.d.pred{border:2px dashed var(--pink)}
+.d.fert{background:var(--fert);color:var(--fertT)}
+.d.today{outline:2px solid var(--fertT);outline-offset:1px}
+.d.has::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:currentColor}
+.legend{display:grid;gap:6px;font-size:13px;margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
+.tile{border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:16px;padding:12px 4px;font-size:13px;cursor:pointer;position:relative}
+.tile b{display:block;font-size:28px;font-weight:400;margin-bottom:2px}
+.tile.on{border-color:var(--pink);background:var(--pink2);font-weight:700}
+.tile.on::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--pink);font-weight:700}
+.dn{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;margin:0 6px 8px 0}
+.steps{margin:8px 0;padding-left:20px;font-size:15px;line-height:1.6}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px}
+label{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:15px}
+input[type=number]{width:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
+.onb{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.onb .in{max-width:440px;margin:0 auto}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--pink2);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--pink);font-size:18px}
+.av.lg{width:96px;height:96px;font-size:38px}
+.t{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;margin:6px 0 12px;font-family:inherit}
+.tip{background:var(--pink2);border-radius:14px;padding:12px;font-size:15px;line-height:1.4}
+:root[data-theme="dark"]{--bg:#2a1630;--card:#3a2142;--text:#fbe9f2;--muted:#caa3bb;--pink:#ff7fb0;--pink2:#5b2a4a;--fert:#3b2a66;--fertT:#c4a6ff;--line:#53325c;color-scheme:dark}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#3d1d4a 0%,#2a1630 240px,#241431 100%) fixed}
+.nav button{flex:1}
+section:not([hidden]){animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ring{display:flex;align-items:center;gap:16px}.ring svg{flex:none}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pink);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+textarea.t{resize:vertical;min-height:70px}
+.tile,.btn,.chip,.d{transition:transform .1s,background .15s,border-color .15s}
+.tile:active,.btn:active,.chip:active,.d:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<main>
+<div id="hdr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"></div>
+
+<section id="t-home"></section>
+
+<section id="t-cal" hidden>
+  <h2>Calendario</h2>
+  <div class="card">
+    <div class="tip">👆 Toca los días en que te bajó y se pintan de rosa. Si te equivocas, tócalos otra vez para quitarlos.</div>
+    <div class="big" id="calsum" style="font-size:18px;margin:10px 0;color:var(--pink)"></div>
+    <div class="mh"><button id="prev" aria-label="Mes anterior">‹</button><strong id="monthLabel"></strong><button id="next" aria-label="Mes siguiente">›</button></div>
+    <div class="grid" id="cal"></div>
+    <button class="btn alt" id="todaybtn" style="margin-bottom:4px">📍 Ir al mes de hoy</button>
+    <div class="legend">
+      <span><i style="background:var(--pink)"></i>Días de periodo</span>
+      <span><i style="border:2px dashed var(--pink)"></i>Periodo previsto</span>
+      <span><i style="background:var(--fertT)"></i>Días fértiles (más probable un embarazo)</span>
+      <span><i style="border:2px solid var(--fertT)"></i>Hoy</span>
+    </div>
+  </div>
+</section>
+
+<section id="t-day" hidden>
+  <h2>Cómo me siento</h2>
+  <div class="card">
+    <div class="dn"><button id="dprev" aria-label="Día anterior">‹</button><strong id="dlabel"></strong><button id="dnext" aria-label="Día siguiente">›</button></div>
+    <div class="muted">Toca para marcar. Toca otra vez para quitar. Se guarda solo ✓</div>
+    <div class="tiles" id="tper"></div>
+    <h3>Síntomas</h3><div class="tiles" id="tsym"></div>
+    <h3>Relaciones sexuales</h3><div class="muted" style="margin-top:4px">Es privado: solo lo ves tú.</div><div class="tiles" id="trel"></div>
+    <h3>Mi ánimo</h3><div class="tiles" id="tmood"></div>
+    <h3>Notas</h3><textarea class="t" id="tnote" rows="3" maxlength="300" placeholder="Algo que quieras recordar de este día…"></textarea>
+  </div>
+</section>
+
+<section id="t-ask" hidden>
+  <h2>Pregúntale a Melflo 💬</h2>
+  <div class="card">
+    <div class="muted" id="asknote">Dudas básicas sobre ciclo, embarazo y salud. Toca una pregunta o escribe la tuya.</div>
+    <div style="margin:10px 0" id="qs"></div>
+    <div style="display:flex;gap:8px"><input type="text" id="q" placeholder="Escribe tu pregunta…" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px"><button class="btn" id="go" style="width:auto;padding:12px 16px;margin:0">Enviar</button></div>
+    <div id="ans" style="margin-top:12px;white-space:pre-wrap;font-size:15px;line-height:1.5"></div>
+  </div>
+</section>
+
+<section id="t-chat" hidden></section>
+
+<section id="t-more" hidden>
+  <h2>Más</h2>
+  <div class="card">
+    <h3>Mi perfil</h3>
+    <div style="text-align:center;margin:10px 0" id="pav"></div>
+    <button class="chip" id="pph" style="display:block;margin:0 auto 12px">📷 Cambiar foto</button>
+    <label style="display:block">Nombre<input class="t" id="pn" maxlength="30"></label>
+    <label style="display:block">Nombre de usuario<input class="t" id="pu" maxlength="20"></label>
+    <div class="muted" id="cst"></div>
+  </div>
+  <div class="card">
+    <h3>Apariencia</h3>
+    <div class="seg" style="margin:8px 0 0"><button id="th1">☀️ Claro</button><button id="th2">🌙 Oscuro</button></div>
+  </div>
+  <div class="card">
+    <h3>Mi cuenta</h3>
+    <div class="muted" id="acc"></div>
+    <button class="btn alt" id="lo">🚪 Cerrar sesión / cambiar de cuenta</button>
+    <div id="lobox" hidden><p class="muted">Se borrarán los datos de este dispositivo. Si guardas en la nube con tu cuenta de Claude, volverán al abrir Melflo otra vez. Si creas otro perfil, la nube se reemplaza.</p><button class="btn" id="loyes">Sí, cerrar sesión</button><button class="btn alt" id="lono">Cancelar</button></div>
+  </div>
+  <div class="card" id="invcard">
+    <h3>Invitar a mi pareja 💕</h3>
+    <div id="invbody"></div>
+    <textarea id="sbox" class="t" rows="3" readonly hidden style="margin-top:10px"></textarea>
+    <div class="muted" id="snote"></div>
+  </div>
+  <div class="card">
+    <h3>Cómo usar Melflo</h3>
+    <ol class="steps">
+      <li>En <b>Inicio</b>, pulsa «Mi periodo empezó hoy». Se marca solo.</li>
+      <li>En <b>Calendario</b>, toca los días para marcar o quitar tu periodo.</li>
+      <li>En <b>Hoy</b>, toca los botones de síntomas y ánimo.</li>
+      <li>En <b>Preguntar</b>, resuelve dudas básicas.</li>
+    </ol>
+  </div>
+  <div class="card" id="setcard">
+    <h3>Ajustes</h3>
+    <label>Duración del ciclo (días)<input type="number" id="cl" min="20" max="45"></label>
+    <label>Duración del periodo (días)<input type="number" id="pl" min="2" max="10"></label>
+    <p class="muted">Con 2 o más periodos registrados, Melflo calcula tu ciclo promedio. Tus datos se guardan solo en este dispositivo. Es orientativa y no sustituye a un médico.</p>
+  </div>
+</section>
+</main>
+
+<div class="onb" id="onb" hidden><div class="in" id="onbin"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="nav" id="nav">
+  <button data-t="home"><span>🏠</span>Inicio</button>
+  <button data-t="cal"><span>📅</span>Calendario</button>
+  <button data-t="day"><span>💗</span>Hoy</button>
+  <button data-t="ask"><span>💬</span>Preguntar</button>
+  <button data-t="chat"><span>💞</span>Chat</button>
+  <button data-t="more"><span>⚙️</span>Más</button>
+</nav>
+
+<script>
+var SYM=[["😣","Cólicos"],["🤕","Dolor de cabeza"],["🎈","Hinchazón"],["😴","Cansancio"],["🍫","Antojos"],["😖","Acné"],["🔙","Dolor de espalda"],["🤢","Náuseas"],["🥺","Sensibilidad"]];
+var REL=[["💞","Con protección"],["💗","Sin protección"]];
+var MOOD=[["😊","Feliz"],["😌","Tranquila"],["😢","Triste"],["😠","Irritable"],["😰","Ansiosa"],["🥰","Cariñosa"]];
+var FACTS=["El óvulo vive solo de 12 a 24 horas, pero los espermatozoides pueden sobrevivir hasta 5 días.","La ovulación suele ocurrir unos 14 días antes de tu siguiente periodo, no siempre a mitad de ciclo.","Un ciclo normal en adultas dura entre 21 y 35 días.","El estrés, el sueño y los viajes pueden adelantar o atrasar tu periodo.","Un embarazo dura unas 40 semanas, contadas desde el primer día de tu última regla.","En todo un periodo se pierden en promedio unos 30 a 40 ml, casi 2 o 3 cucharadas."];
+var QS=["¿Cuánto dura un embarazo?","¿Cuándo ovulo?","¿Por qué se atrasa mi periodo?","¿Cuáles son los primeros síntomas de embarazo?"];
+var SYS="Eres Melflo, una asistente amable de salud femenina dentro de una app de seguimiento del ciclo. Responde en español, de forma breve (máximo 6 frases), clara y cálida, solo sobre ciclo menstrual, fertilidad, embarazo y salud íntima básica. No diagnostiques ni recetes medicamentos. Si hay señales de alarma (sangrado muy abundante, dolor fuerte, fiebre, mareos, sangrado en el embarazo), indica que debe acudir a un médico pronto. Si la pregunta no tiene que ver con estos temas, di amablemente que solo puedes ayudar con ellos.";
+var MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+var S={periods:[],notes:{},cl:28,pl:5};
+try{var raw=localStorage.getItem("melflo");if(raw){var p0=JSON.parse(raw);if(p0&&p0.periods)S=Object.assign(S,p0)}}catch(e){}
+function save(){S.updated=Date.now();try{localStorage.setItem("melflo",JSON.stringify(S))}catch(e){}if(window.cloudPush)cloudPush()}
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function add(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function diff(a,b){return Math.round((b-a)/864e5)}
+var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+var T=fmt(today),view=new Date(today.getFullYear(),today.getMonth(),1),sel=T,mode=1,tab="home",fi=Math.floor(Math.random()*FACTS.length);
+function inP(ds){return S.periods.indexOf(ds)>-1}
+function starts(){return S.periods.filter(function(p){return !inP(fmt(add(parse(p),-1)))}).sort()}
+function avgCycle(){var st=starts().slice(-7);if(st.length<2)return S.cl;var t=0;for(var i=1;i<st.length;i++)t+=diff(parse(st[i-1]),parse(st[i]));var a=Math.round(t/(st.length-1));return a>=18&&a<=60?a:S.cl}
+function predict(){var st=starts();if(!st.length)return null;var cyc=avgCycle(),last=parse(st[st.length-1]),next=add(last,cyc);while(next<today)next=add(next,cyc);return{last:last,next:next,ov:add(next,-14),cyc:cyc}}
+function cls(ds){var d=parse(ds),c=[],pr=predict();
+ if(inP(ds))c.push("per");
+ else if(pr){for(var k=-1;k<=6;k++){var ns=add(pr.next,k*pr.cyc);if(d>=ns&&d<add(ns,S.pl))c.push("pred");var ov=add(ns,-14);if(d>=add(ov,-5)&&d<=add(ov,1))c.push("fert")}}
+ if(ds===T)c.push("today");var n=S.notes[ds];if(n&&((n.s&&n.s.length)||n.m||(n.r&&n.r.length)||n.t))c.push("has");return c.join(" ")}
+function togP(ds){var i=S.periods.indexOf(ds);if(i>-1)S.periods.splice(i,1);else S.periods.push(ds);save()}
+function startToday(){for(var k=0;k<S.pl;k++){var x=fmt(add(today,k));if(!inP(x))S.periods.push(x)}save();render()}
+function endToday(){var k=1;while(inP(fmt(add(today,k)))){S.periods.splice(S.periods.indexOf(fmt(add(today,k))),1);k++}save();render()}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function goDay(ds){sel=ds;go("day")}
+function home(){var pr=predict(),h="";if(RO())h+='<div class="tip" style="margin-bottom:14px">💑 Modo pareja: ves el calendario de '+esc(S.ownerName||"tu pareja")+'. Solo se puede mirar.</div>';
+ try{if(!localStorage.getItem("melflo_seen"))h+='<div class="card"><h3>¡Bienvenida a Melflo! 🌸</h3><p class="muted">Aquí todo es de tocar y listo: marca tu periodo, anota cómo te sientes y Melflo te dice cuándo viene el próximo. Usa los botones de abajo para moverte, y en «Más» tienes el tutorial.</p><button class="btn alt" id="seen">¡Entendido!</button></div>'}catch(e){}
+ h+='<div class="card">';
+ if(!pr)h+=(RO()?'<div class="big">Todavía no hay datos 🌸</div><div class="muted">Cuando '+esc(S.ownerName||"tu pareja")+' marque su periodo, lo verás aquí.</div>':'<div class="muted">Empecemos 🌸</div><div class="big">Registra tu último periodo</div><div class="muted">Pulsa el botón si empezó hoy, o ve al calendario para marcar días anteriores.</div>');
+ else{var day=diff(pr.last,today)%pr.cyc+1,dn=diff(today,pr.next),txt=dn===0?"hoy":dn===1?"mañana":"en "+dn+" días",od=diff(today,pr.ov);
+  var f=(od<=1&&od>=-5)?"Estás en tus días fértiles.":"Ovulación estimada: "+pr.ov.getDate()+" de "+MES[pr.ov.getMonth()]+".";
+  var pc=Math.min(1,day/pr.cyc),C=2*Math.PI*34;h+='<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="34" fill="none" stroke="var(--pink2)" stroke-width="9"/><circle cx="43" cy="43" r="34" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(C*pc).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 43 43)"/><text x="43" y="49" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">'+day+'</text></svg><div><div class="muted">Día '+day+' de tu ciclo</div><div class="big" style="font-size:22px">Próximo periodo '+txt+'</div><div class="muted">'+pr.next.getDate()+" de "+MES[pr.next.getMonth()]+" · ciclo de "+pr.cyc+" días<br>"+f+"</div></div></div>"}
+ if(!RO())h+=inP(T)?'<button class="btn" id="endb">✅ Mi periodo terminó hoy</button>':'<button class="btn" id="startb">🩸 Mi periodo empezó hoy</button>';
+ if(!RO())h+='<button class="btn alt" id="feel">💗 Anotar cómo me siento hoy</button>';h+='</div>';
+ h+='<div class="card fact"><strong>💡 Dato curioso</strong><p style="margin:6px 0 8px">'+FACTS[fi%FACTS.length]+'</p><button class="chip" id="nf">Otro dato</button></div>';
+ var el=document.getElementById("t-home");el.innerHTML=h;
+ var b;if(b=document.getElementById("seen"))b.onclick=function(){try{localStorage.setItem("melflo_seen","1")}catch(e){}render()};
+ if(b=document.getElementById("startb"))b.onclick=startToday;if(b=document.getElementById("endb"))b.onclick=endToday;
+ if(b=document.getElementById("feel"))b.onclick=function(){goDay(T)};document.getElementById("nf").onclick=function(){fi++;home()}}
+function cal(){document.getElementById("monthLabel").textContent=MES[view.getMonth()]+" "+view.getFullYear();
+ var pr0=predict();document.getElementById("calsum").textContent=pr0?"Tu próximo periodo: "+pr0.next.getDate()+" de "+MES[pr0.next.getMonth()]:"Aún no hay un periodo marcado.";var tp=document.querySelector("#t-cal .tip");if(tp)tp.textContent=RO()?"Aquí ves el calendario de "+(S.ownerName||"tu pareja")+". Solo se puede mirar 👀":"👆 Toca los días en que te bajó y se pintan de rosa. Si te equivocas, tócalos otra vez para quitarlos.";
+ var h="";["L","M","X","J","V","S","D"].forEach(function(x){h+='<div class="dow">'+x+"</div>"});
+ var first=(view.getDay()+6)%7,dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ for(var i=0;i<first;i++)h+="<div></div>";
+ for(var d=1;d<=dim;d++){var ds=fmt(new Date(view.getFullYear(),view.getMonth(),d));h+='<button class="d '+cls(ds)+'" data-d="'+ds+'">'+d+"</button>"}
+ var g=document.getElementById("cal");g.innerHTML=h;
+ g.querySelectorAll(".d").forEach(function(b){b.onclick=function(){if(!RO()){togP(b.dataset.d);cal();toast("Guardado ✓")}}})}
+function tiles(id,arr,on,fn){var h="";arr.forEach(function(a,i){h+='<button class="tile'+(on(a)?" on":"")+'" data-i="'+i+'"><b>'+a[0]+"</b>"+a[1]+"</button>"});var el=document.getElementById(id);el.innerHTML=h;
+ el.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){fn(arr[+b.dataset.i]);save();day();toast("Guardado ✓")}})}
+function note(){return S.notes[sel]||(S.notes[sel]={s:[],m:""})}
+function day(){var d=parse(sel);document.getElementById("dlabel").textContent=(sel===T?"Hoy, ":"")+d.getDate()+" de "+MES[d.getMonth()];
+ var n=S.notes[sel]||{s:[],m:""};
+ tiles("tper",[["🩸","Tuve mi periodo"]],function(){return inP(sel)},function(){togP(sel)});
+ tiles("tsym",SYM,function(a){return(n.s||[]).indexOf(a[1])>-1},function(a){var o=note(),i=o.s.indexOf(a[1]);if(i>-1)o.s.splice(i,1);else o.s.push(a[1])});
+ tiles("trel",REL,function(a){return(n.r||[]).indexOf(a[1])>-1},function(a){var o=note();o.r=o.r||[];var i=o.r.indexOf(a[1]);if(i>-1)o.r.splice(i,1);else o.r.push(a[1])});
+ tiles("tmood",MOOD,function(a){return n.m===a[1]},function(a){var o=note();o.m=o.m===a[1]?"":a[1]});g("tnote").value=n.t||"";g("tnote").oninput=function(){note().t=this.value;save()}}
+function render(){navVis();["home","cal","day","ask","chat","more"].forEach(function(t){document.getElementById("t-"+t).hidden=t!==tab});
+ document.querySelectorAll("#nav button").forEach(function(b){b.className=b.dataset.t===tab?"on":""});
+ if(tab==="home")home();if(tab==="cal")cal();if(tab==="day")day();if(tab==="more")fillProfile();if(tab==="chat")chatView()}
+document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+document.getElementById("prev").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
+document.getElementById("next").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
+
+document.getElementById("dprev").onclick=function(){sel=fmt(add(parse(sel),-1));day()};
+document.getElementById("dnext").onclick=function(){sel=fmt(add(parse(sel),1));day()};
+var smp=null,busy=false;
+if(window.claude&&claude.use){claude.use("sample").then(function(s){smp=s}).catch(function(){})}
+QS.forEach(function(t){var b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=function(){document.getElementById("q").value=t;ask(t)};document.getElementById("qs").appendChild(b)});
+async function ask(q){q=(q||"").trim();var out=document.getElementById("ans");if(!q||busy)return;
+ if(!smp){out.textContent="Esta función no está disponible ahora mismo.";return}
+ busy=true;out.textContent="Pensando…";
+ try{var r=await smp(SYS+"\n\nPregunta: "+q,{cache:false,onText:function(t){out.textContent=t.text}});out.textContent=r.text}
+ catch(e){out.textContent=(e&&e.code==="not_granted")?"Necesito tu permiso para poder responder.":"No pude responder ahora, intenta de nuevo en un momento."}
+ busy=false}
+document.getElementById("go").onclick=function(){ask(document.getElementById("q").value)};
+document.getElementById("q").onkeydown=function(e){if(e.key==="Enter")ask(this.value)};
+function g(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function avatar(ph,nm,c){return ph?'<img class="av '+c+'" alt="Foto de perfil" src="'+ph+'">':'<span class="av '+c+'">'+(nm?esc(nm.charAt(0).toUpperCase()):"🌸")+'</span>'}
+function header(){var P=S.profile||{};g("hdr").innerHTML='<div><h1>Melflo</h1><div class="muted">'+(P.name?"Hola, "+esc(P.name)+" 💕 · ":"")+'El lugar para mi goyda</div></div><button id="hav" aria-label="Mi perfil" style="background:none;border:0;padding:0;cursor:pointer">'+avatar(P.photo,P.name,"")+'</button>';g("hav").onclick=function(){go("more")}}
+function pickPhoto(cb){var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=160,c=document.createElement("canvas");c.width=c.height=s;var m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);cb(c.toDataURL("image/jpeg",0.8))};im.src=r.result};r.readAsDataURL(f)};i.click()}
+var draft={name:"",user:"",photo:""};
+function markFrom(d){for(var k=0;k<S.pl;k++){var x=fmt(add(d,k));if(!inP(x))S.periods.push(x)}save()}
+function onb(step){var h="";g("onb").hidden=false;
+ if(step===0)h='<h1 style="font-size:36px">Melflo 🌸</h1><p class="muted">El lugar para mi goyda 💕</p><h2 style="margin-top:28px">¿Cómo quieres entrar?</h2><button class="btn" id="b1">✨ Soy nueva</button><button class="btn alt" id="bg">🔑 Continuar con Google (demo)</button><button class="btn alt" id="b2">Ya usé Melflo antes</button><button class="btn alt" id="bp">💑 Soy la pareja (tengo un código)</button>';
+ if(step==="old")h='<h2>Ya tienes cuenta</h2><p class="muted">Si abriste Melflo con tu cuenta de Claude, tus datos guardados en la nube aparecen solos en unos segundos. Si no aparece nada, crea tu perfil en un minuto. Por ahora no hay inicio de sesión con Google ni Facebook.</p><button class="btn" id="b1">Crear mi perfil</button><button class="btn alt" id="b0">Atrás</button>';
+ if(step===1)h='<h2>Crea tu perfil</h2><div style="text-align:center;margin:12px 0" id="pv"></div><button class="chip" id="ph" style="display:block;margin:0 auto 16px">📷 Elegir foto</button><label style="display:block">Tu nombre<input class="t" id="nm" maxlength="30" placeholder="Ej. Melanie"></label><label style="display:block">Nombre de usuario<input class="t" id="us" maxlength="20" placeholder="Ej. melón"></label><div class="muted" id="nerr"></div><button class="btn" id="n1">Siguiente</button>';
+ if(step===2)h='<h2>¿Cuándo te bajó la última vez?</h2><p class="muted">Pon el primer día de tu último periodo. Si no te acuerdas, empezamos de cero y Melflo aprende contigo.</p><input class="t" type="date" id="ld" max="'+T+'"><div class="muted" id="derr"></div><button class="btn" id="ds">Guardar fecha</button><button class="btn alt" id="dn">No me acuerdo, empezar de cero</button>';
+ if(step===3)h='<h2>Así se usa Melflo 🌸</h2><ol class="steps"><li><b>Inicio:</b> pulsa «Mi periodo empezó hoy» y se marca solo.</li><li><b>Calendario:</b> toca los días para marcar o quitar tu periodo.</li><li><b>Hoy:</b> toca los botones de síntomas y ánimo.</li><li><b>Preguntar:</b> resuelve dudas básicas de ciclo y embarazo.</li></ol><button class="btn" id="fin">¡Empezar! 🌸</button>';
+ if(step==="g")h='<h2>Continuar con Google</h2><div class="tip" style="margin:10px 0">⚠️ Esto es una demostración. Melflo no se conecta de verdad con Google y no pide tu contraseña. Escribe tu correo solo para ponerle nombre a tu cuenta.</div><input class="t" type="email" id="em" placeholder="tucorreo@gmail.com"><div class="muted" id="eerr"></div><button class="btn" id="eg">Continuar</button><button class="btn alt" id="b0">Atrás</button>';
+ if(step==="pj")h='<h2>Soy la pareja 💑</h2><p class="muted">Pídele a tu pareja el código de invitación. Con él podrás ver su calendario y chatear. Solo puedes mirar, no cambiar nada.</p><label style="display:block">Tu nombre<input class="t" id="pn2" maxlength="30" placeholder="Ej. Carlos"></label><label style="display:block">Código de invitación<input class="t" id="pc" maxlength="8" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px"></label><div class="muted" id="perr"></div><button class="btn" id="pj1">Unirme</button><button class="btn alt" id="b0">Atrás</button>';
+ g("onbin").innerHTML=h;var b;
+ if(b=g("b1"))b.onclick=function(){onb(1)};if(b=g("b2"))b.onclick=function(){onb("old")};if(b=g("b0"))b.onclick=function(){onb(0)};if(b=g("bg"))b.onclick=function(){onb("g")};if(b=g("bp"))b.onclick=function(){onb("pj")};
+ if(step==="g")g("eg").onclick=function(){var v=g("em").value.trim();if(v.indexOf("@")<1){g("eerr").textContent="Escribe un correo válido";return}draft.email=v;if(!draft.name){var n0=v.split("@")[0].replace(/[._0-9]+/g," ").trim();draft.name=n0?n0.charAt(0).toUpperCase()+n0.slice(1):""}onb(1)};
+ if(step==="pj")g("pj1").onclick=joinPartner;
+ if(step===1){var pv=function(){g("pv").innerHTML=avatar(draft.photo,draft.name,"lg")};pv();g("nm").value=draft.name;g("us").value=draft.user;
+  g("nm").oninput=function(){draft.name=this.value;pv()};g("us").oninput=function(){draft.user=this.value};
+  g("ph").onclick=function(){pickPhoto(function(d){draft.photo=d;pv()})};
+  g("n1").onclick=function(){if(!draft.name.trim()){g("nerr").textContent="Escribe tu nombre para continuar";return}onb(2)}}
+ if(step===2){g("ds").onclick=function(){var v=g("ld").value;if(!v){g("derr").textContent="Elige una fecha o toca «No me acuerdo»";return}var d=parse(v);if(d>today){g("derr").textContent="La fecha no puede ser futura";return}markFrom(d);onb(3)};g("dn").onclick=function(){onb(3)}}
+ if(step===3)g("fin").onclick=function(){S.profile={name:draft.name.trim(),user:draft.user.trim().replace(/\s+/g,"_").toLowerCase(),photo:draft.photo,email:draft.email||""};save();g("onb").hidden=true;header();tab="home";render()}}
+function fillProfile(){var P=S.profile||{};g("invcard").hidden=RO();g("setcard").hidden=RO();g("th1").className=S.theme==="dark"?"":"on";g("th2").className=S.theme==="dark"?"on":"";g("acc").textContent=RO()?"Modo pareja · conectada con "+(S.ownerName||"tu pareja"):(P.email||(P.user?"@"+P.user:"Sin correo"));invUI();g("cst").textContent=cloud.ok?"☁️ Tus datos se guardan en tu cuenta y se sincronizan en tus dispositivos.":"📱 Tus datos se guardan solo en este dispositivo. Abre Melflo con tu cuenta de Claude para guardarlos en la nube.";g("pav").innerHTML=avatar(P.photo,P.name,"lg");g("pn").value=P.name||"";g("pu").value=P.user||""}
+function upd(k,v){S.profile=S.profile||{};S.profile[k]=v;save();header()}
+g("pn").oninput=function(){upd("name",this.value);g("pav").innerHTML=avatar((S.profile||{}).photo,this.value,"lg")};
+g("pu").oninput=function(){upd("user",this.value.replace(/\s+/g,"_").toLowerCase())};
+g("pph").onclick=function(){pickPhoto(function(d){upd("photo",d);fillProfile()})};
+async function shareTxt(t){var u=location.href;try{if(navigator.share){await navigator.share({title:"Melflo",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+ var bx=g("sbox");bx.hidden=false;bx.value=t+" "+u;bx.select();try{await navigator.clipboard.writeText(bx.value);g("snote").textContent="Copiado ✓ Pégalo en WhatsApp o donde quieras."}catch(e){g("snote").textContent="Copia este mensaje y envíaselo."}}
+header();if(!S.profile)onb(0);
+var cloud={ok:false,ref:null,tm:null};
+function cloudPush(){if(!cloud.ok)return;clearTimeout(cloud.tm);cloud.tm=setTimeout(function(){try{cloud.ref.set({state:JSON.stringify(S),updated:S.updated||Date.now()}).catch(function(){})}catch(e){}linkPush()},1500)}
+function RO(){return S.mode==="partner"}
+function theme(){document.documentElement.setAttribute("data-theme",S.theme==="dark"?"dark":"light")}
+function navVis(){var pt=RO();document.querySelectorAll("#nav button").forEach(function(b){var t=b.dataset.t;b.hidden=(pt&&(t==="day"||t==="ask"))||(t==="chat"&&!pt&&!S.code)});if(pt&&(tab==="day"||tab==="ask"))tab="home";if(!pt&&!S.code&&tab==="chat")tab="home"}
+g("th1").onclick=function(){S.theme="light";save();theme();fillProfile()};
+g("th2").onclick=function(){S.theme="dark";save();theme();fillProfile()};
+g("lo").onclick=function(){g("lobox").hidden=false;g("lo").hidden=true};
+g("lono").onclick=function(){g("lobox").hidden=true;g("lo").hidden=false};
+g("loyes").onclick=function(){stopSync();var th=S.theme;try{localStorage.removeItem("melflo");localStorage.removeItem("melflo_seen")}catch(e){}S={periods:[],notes:{},cl:28,pl:5,theme:th};chat=[];draft={name:"",user:"",photo:""};cl.value=28;pl.value=5;theme();header();tab="home";g("lobox").hidden=true;g("lo").hidden=false;onb(0);render()};
+var chat=[],unsubs=[];
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[]}
+function startSync(){stopSync();if(!cloud.ok||!S.code)return;
+ if(RO())unsubs.push(cloud.db.collection("links").doc(S.code).onSnapshot(function(sn){if(!sn.exists){S.ownerName=S.ownerName||"tu pareja";return}var d=sn.data()||{};try{var st=JSON.parse(d.state||"{}");S.periods=st.periods||[];S.cl=st.cl||28;S.pl=st.pl||5}catch(e){}S.ownerName=d.ownerName||S.ownerName;render()},function(){}));
+ unsubs.push(cloud.db.collection("links/"+S.code+"/chat").orderBy("t").limit(150).onSnapshot(function(q){chat=q.docs.map(function(d){return d.data()});if(tab==="chat")chatView()},function(){}))}
+function linkPush(){if(!cloud.ok||!S.code||RO())return;try{cloud.db.collection("links").doc(S.code).set({ownerName:(S.profile||{}).name||"",state:JSON.stringify({periods:S.periods,cl:S.cl,pl:S.pl}),updated:Date.now()}).catch(function(){})}catch(e){}}
+function mkCode(){var al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=new Uint8Array(6),c="";crypto.getRandomValues(a);for(var i=0;i<6;i++)c+=al[a[i]%al.length];S.code=c;save();linkPush();startSync();navVis();invUI()}
+function stopCode(){try{cloud.db.collection("links").doc(S.code).delete().catch(function(){})}catch(e){}S.code="";chat=[];save();stopSync();navVis();invUI()}
+function invUI(){var el=g("invbody");if(!el)return;
+ if(!cloud.ok){el.innerHTML='<p class="muted">Para invitar a tu pareja abre Melflo con tu cuenta de Claude. Así los dos pueden conectarse.</p>';return}
+ if(!S.code){el.innerHTML='<p class="muted">Crea un código y envíaselo solo a tu pareja. Con él podrá ver tu calendario y chatear contigo. No ve tus síntomas ni tus relaciones.</p><button class="btn" id="mk">🔑 Crear código de invitación</button>';g("mk").onclick=mkCode;return}
+ el.innerHTML='<div class="muted">Tu código de invitación</div><div class="big" style="letter-spacing:5px;text-align:center;color:var(--pink)">'+esc(S.code)+'</div><button class="btn" id="cp">📤 Enviar código a mi pareja</button><button class="btn alt" id="st">🛑 Dejar de compartir</button>';
+ g("cp").onclick=function(){shareTxt("Te invito a Melflo 💕 Entra como pareja con este código: "+S.code)};g("st").onclick=stopCode}
+async function joinPartner(){var nm=g("pn2").value.trim(),code=g("pc").value.trim().toUpperCase(),er=g("perr");
+ if(!nm||code.length<4){er.textContent="Escribe tu nombre y el código";return}
+ if(!cloud.ok){er.textContent="Para entrar como pareja abre Melflo con tu cuenta de Claude y espera unos segundos.";return}
+ er.textContent="Buscando…";
+ try{var sn=await cloud.db.collection("links").doc(code).get();if(!sn.exists){er.textContent="No encontré ese código. Revísalo con tu pareja.";return}
+  var d=sn.data()||{},st={};try{st=JSON.parse(d.state||"{}")}catch(e){}
+  S.mode="partner";S.code=code;S.ownerName=d.ownerName||"tu pareja";S.periods=st.periods||[];S.cl=st.cl||28;S.pl=st.pl||5;S.profile={name:nm,user:"",photo:""};save();
+  try{localStorage.setItem("melflo_seen","1")}catch(e){}
+  g("onb").hidden=true;header();tab="home";startSync();render()}catch(e){er.textContent="No pude conectar. Intenta de nuevo."}}
+function chatView(){var el=g("t-chat"),old=g("cm"),ov=old?old.value:"",had=old&&document.activeElement===old,h='<h2>Chat 💞</h2><div class="card">';
+ if(!cloud.ok||!S.code){el.innerHTML=h+'<p class="muted">El chat necesita tu cuenta de Claude y un código de pareja activo.</p></div>';return}
+ h+='<div id="msgs" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px">';
+ chat.forEach(function(m){var me=m.uid===cloud.uid;h+='<div style="align-self:'+(me?"flex-end":"flex-start")+';max-width:80%;background:'+(me?"var(--pink)":"var(--pink2)")+';color:'+(me?"#fff":"var(--text)")+';padding:8px 12px;border-radius:16px;font-size:15px"><div style="font-size:11px;opacity:.8">'+(me?"Tú":esc(m.from||""))+' · '+hhmm(m.t)+'</div>'+esc(m.text||"")+'</div>'});
+ if(!chat.length)h+='<div class="muted">Aún no hay mensajes. ¡Escribe el primero! 💌</div>';
+ h+='</div><div style="display:flex;gap:8px;margin-top:10px"><input class="t" id="cm" style="margin:0;flex:1;min-width:0" maxlength="500" placeholder="Escribe un mensaje…"><button class="btn" id="cs" style="width:auto;margin:0;padding:12px 16px">Enviar</button></div></div>';
+ el.innerHTML=h;var i=g("cm");i.value=ov;if(had)i.focus();var m=g("msgs");if(m)m.scrollTop=m.scrollHeight;
+ g("cs").onclick=sendMsg;i.onkeydown=function(e){if(e.key==="Enter")sendMsg()}}
+function sendMsg(){var i=g("cm"),tx=i.value.trim();if(!tx||!cloud.ok||!S.code)return;i.value="";cloud.db.collection("links/"+S.code+"/chat").doc(Date.now()+"_"+Math.floor(Math.random()*1e4)).set({from:(S.profile||{}).name||"",uid:cloud.uid,text:tx,t:Date.now()}).catch(function(){})}
+theme();
+var tmr;function toast(t){var e=g("toast");e.textContent=t;e.classList.add("show");clearTimeout(tmr);tmr=setTimeout(function(){e.classList.remove("show")},1200)}
+function hhmm(t){var d=new Date(t||Date.now());return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+g("todaybtn").onclick=function(){view=new Date(today.getFullYear(),today.getMonth(),1);cal()};
+(async function(){try{
+ if(!(window.claude&&claude.use))return;
+ var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
+ var id=await u.id(),ref=db.collection("data/users/"+id).doc("melflo"),snap=await ref.get();
+ if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
+ cloud.ref=ref;cloud.db=db;cloud.uid=id;cloud.ok=true;
+ if(snap.exists){var c=snap.data()||{};
+  if((c.updated||0)>(S.updated||0)&&c.state){S=Object.assign({periods:[],notes:{},cl:28,pl:5},JSON.parse(c.state));try{localStorage.setItem("melflo",JSON.stringify(S))}catch(e){}
+   cl.value=S.cl;pl.value=S.pl;if(S.profile)g("onb").hidden=true;theme();header();render()}
+  else if((S.updated||0)>(c.updated||0))cloudPush()}
+ else if(S.profile||S.periods.length){if(!S.updated)S.updated=Date.now();cloudPush()}
+ theme();startSync();render()
+}catch(e){}})();
+var cl=document.getElementById("cl"),pl=document.getElementById("pl");cl.value=S.cl;pl.value=S.pl;
+cl.onchange=function(){S.cl=Math.min(45,Math.max(20,+cl.value||28));cl.value=S.cl;save()};
+pl.onchange=function(){S.pl=Math.min(10,Math.max(2,+pl.value||5));pl.value=S.pl;save()};
+render();
+</script>
+</body>
+</html>
